@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARMS — Code Structure & Deployment Guide</title>
+<style>
+  :root {
+    --ink: #0f1117;
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --border: #e5e2db;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #059669;
+    --green-light: #f0fdf4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --mono: 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  .doc-header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a2744 60%, #1e1b4b 100%);
+    color: white;
+    padding: 48px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::after {
+    content: 'WARMS';
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: -4px;
+    user-select: none;
+  }
+  .doc-header .badge {
+    display: inline-block;
+    background: rgba(37,99,235,0.4);
+    border: 1px solid rgba(99,149,255,0.4);
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .doc-header h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .doc-header .subtitle { font-size: 15px; color: rgba(255,255,255,0.55); }
+  .meta-row { display: flex; gap: 28px; margin-top: 24px; flex-wrap: wrap; }
+  .meta-item { font-size: 12px; }
+  .meta-item .label { color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; }
+  .meta-item .value { color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 2px; }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+
+  /* ── Section headers ── */
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 40px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── Cards ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+  .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border); background: #fafaf9; display: flex; align-items: center; gap: 10px; }
+  .card-header h3 { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .card-header .tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; }
+  .card-body { padding: 18px 20px; }
+
+  /* ── Code blocks ── */
+  .code-block {
+    background: #0f1117;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  .code-block .comment { color: #4b5563; }
+  .code-block .keyword { color: #93c5fd; }
+  .code-block .string { color: #86efac; }
+  .code-block .function-name { color: #fbbf24; }
+  .code-block .number { color: #c084fc; }
+
+  /* ── Inline code ── */
+  code {
+    background: #f1f0ed;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #1e40af;
+  }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: #f8f7f4; padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; border-bottom: 2px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf9; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+
+  /* ── File tree ── */
+  .file-tree {
+    background: #0f1117;
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    color: #94a3b8;
+  }
+  .file-tree .root { color: #fbbf24; font-weight: 700; }
+  .file-tree .dir { color: #60a5fa; }
+  .file-tree .file { color: #86efac; }
+  .file-tree .comment { color: #4b5563; }
+
+  /* ── Flow diagram ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: var(--accent-light);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    color: #9ca3af;
+    font-size: 18px;
+    margin: 0 6px;
+  }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; }
+  .checklist li { padding: 6px 0; font-size: 13px; display: flex; align-items: flex-start; gap: 8px; }
+  .checklist li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Alert boxes ── */
+  .alert { border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 13px; border-left: 4px solid; }
+  .alert-green { background: var(--green-light); border-color: var(--green); color: #065f46; }
+  .alert-amber { background: var(--amber-light); border-color: var(--amber); color: #78350f; }
+  .alert-blue { background: var(--accent-light); border-color: var(--accent); color: #1e3a8a; }
+  .alert-red { background: var(--red-light); border-color: var(--red); color: #7f1d1d; }
+
+  /* ── Function map grid ── */
+  .fn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .fn-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .fn-item .fn-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #1d4ed8;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .fn-item .fn-desc { color: #6b7280; line-height: 1.4; }
+
+  /* ── Role access matrix ── */
+  .access-yes { color: var(--green); font-weight: 700; text-align: center; }
+  .access-no { color: #d1d5db; text-align: center; }
+  .access-partial { color: var(--amber); font-weight: 600; text-align: center; }
+
+  /* ── Separator ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* ── Footer ── */
+  .doc-footer {
+    background: #0f1117;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    margin-top: 60px;
+  }
+
+  /* ── Print ── */
+  @media print {
+    .doc-header { background: #0f1117 !important; }
+    .code-block { page-break-inside: avoid; }
+    .card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="doc-header">
+  <div class="badge">Technical Documentation</div>
+  <h1>WARMS — Code Structure & Deployment Guide</h1>
+  <div class="subtitle">Workplace Access &amp; Resource Management System · Build 2.0.0</div>
+  <div class="meta-row">
+    <div class="meta-item"><div class="label">Architecture</div><div class="value">Single-File SPA (HTML + CSS + JS)</div></div>
+    <div class="meta-item"><div class="label">Database</div><div class="value">SQLite3 via sql.js (WebAssembly)</div></div>
+    <div class="meta-item"><div class="label">Total Lines</div><div class="value">3,559 lines · 181 KB</div></div>
+    <div class="meta-item"><div class="label">External Deps</div><div class="value">2 CDN scripts (sql.js + Google Fonts)</div></div>
+    <div class="meta-item"><div class="label">Runs On</div><div class="value">Any modern browser · No server required</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ═══ SECTION 1: OVERVIEW ═══ -->
+  <div class="section-title"><span class="num">1</span> What Is WARMS?</div>
+  <p style="font-size:14px;color:#374151;line-height:1.8;margin-bottom:20px;">
+    WARMS is a complete enterprise-grade workplace management system delivered as a <strong>single HTML file</strong>.
+    No backend server, no database server, no framework, no build step. Open the file in a browser — it works.
+    Everything from the UI, to the business logic, to the SQLite database engine runs entirely inside the browser.
+  </p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:8px;">
+    <div class="card" style="border-top:3px solid #2563eb;">
+      <div class="card-body" style="text-align:center;padding:20px;">
+        <div style="font-size:32px;margin-bottom:8px;">📄</div>
+        <div style="font-weight:700;margin-bottom:4px;">One File</div>
+        <div style="font-size:12px;color:#6b7280;">Everything in <code>WARMS_Application.html</code>. No npm, no build, no server.</div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid #059669;">
+      <div class="card-body" style="text-align:center;padding:20px;">
+        <div style="font-size:32px;margin-bottom:8px;">🗄️</div>
+        <div style="font-weight:700;margin-bottom:4px;">Real SQLite</div>
+        <div style="font-size:12px;color:#6b7280;">sql.js runs SQLite3 in WebAssembly. Real SQL queries, real persistence.</div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid #7c3aed;">
+      <div class="card-body" style="text-align:center;padding:20px;">
+        <div style="font-size:32px;margin-bottom:8px;">🤖</div>
+        <div style="font-weight:700;margin-bottom:4px;">6 AI Agents</div>
+        <div style="font-size:12px;color:#6b7280;">Pure JS keyword-matching. No API keys, no latency, no cost.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 2: FILE STRUCTURE ═══ -->
+  <div class="section-title"><span class="num">2</span> File Structure</div>
+
+  <p style="font-size:13px;color:#6b7280;margin-bottom:14px;">The entire application is one file, internally divided into three layers:</p>
+
+  <div class="file-tree">
+    <div><span class="root">WARMS_Application.html</span> &nbsp;<span class="comment">← The entire application (181KB)</span></div>
+    <div>&nbsp;</div>
+    <div>├── <span class="dir">&lt;head&gt;</span></div>
+    <div>│   ├── <span class="file">sql-wasm.js</span> &nbsp;<span class="comment">← sql.js CDN (SQLite WebAssembly engine)</span></div>
+    <div>│   └── <span class="file">Google Fonts CDN</span> &nbsp;<span class="comment">← DM Serif Display, DM Mono, Sora</span></div>
+    <div>&nbsp;</div>
+    <div>├── <span class="dir">&lt;style&gt;</span> &nbsp;<span class="comment">← Layer 1: CSS (529 lines)</span></div>
+    <div>│   ├── CSS Variables / Design Tokens</div>
+    <div>│   ├── Layout (sidebar + main)</div>
+    <div>│   ├── Component Library (cards, badges, tables, modals, toasts)</div>
+    <div>│   └── Responsive breakpoints</div>
+    <div>&nbsp;</div>
+    <div>├── <span class="dir">&lt;body&gt;</span> &nbsp;<span class="comment">← Layer 2: HTML Shell (63 lines — mostly static)</span></div>
+    <div>│   ├── #sidebar (fixed, always visible)</div>
+    <div>│   │   ├── Brand + user avatar</div>
+    <div>│   │   ├── #sidebarNav &nbsp;<span class="comment">← rendered by renderNav() based on role</span></div>
+    <div>│   │   └── Sidebar footer + reset button</div>
+    <div>│   ├── .main</div>
+    <div>│   │   ├── .topbar (title + role switcher)</div>
+    <div>│   │   └── #mainContent &nbsp;<span class="comment">← entire UI swapped here on navigation</span></div>
+    <div>│   ├── #toastContainer</div>
+    <div>│   └── #modalPlaceholder</div>
+    <div>&nbsp;</div>
+    <div>└── <span class="dir">&lt;script&gt;</span> &nbsp;<span class="comment">← Layer 3: JavaScript (2,955 lines)</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── DB Object + SQLite API</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── CONFIG + NAV_CONFIG</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── Seed Data</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── Navigation + Role Guards</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── 3× Role-Specific Dashboards</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── Request Lifecycle (Create → Approve → Fulfill → Close)</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── 6× AI Agents</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── AI Smart Assistant (Knowledge Base)</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;├── Reports &amp; Export</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;└── async init()</div>
+  </div>
+
+  <!-- ═══ SECTION 3: DATABASE LAYER ═══ -->
+  <div class="section-title"><span class="num">3</span> Database Layer — SQLite3 via sql.js</div>
+
+  <div class="alert alert-blue">
+    <strong>What is sql.js?</strong> It is the SQLite3 C library compiled to WebAssembly using Emscripten. This means you get a real, fully compliant SQLite3 engine running inside the browser — zero server required. The database is saved as a binary <code>.sqlite</code> file dumped to <code>localStorage</code> after every write.
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>SQLite Schema — 4 Tables</h3>
+      <span class="tag badge-blue">DDL</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block"><span class="keyword">CREATE TABLE</span> requests (
+  id                   TEXT PRIMARY KEY,     <span class="comment">-- e.g. REQ-1001</span>
+  type                 TEXT,                 <span class="comment">-- sys-access, equipment, etc.</span>
+  typeLabel            TEXT,
+  typeIcon             TEXT,
+  description          TEXT,
+  justification        TEXT,
+  priority             TEXT,                 <span class="comment">-- low | medium | high</span>
+  requester            TEXT,
+  dept                 TEXT,
+  status               TEXT,                 <span class="comment">-- Submitted → Approved → Fulfilled → Closed</span>
+  created              TEXT,                 <span class="comment">-- ISO timestamp</span>
+  target               TEXT,                 <span class="comment">-- SLA deadline</span>
+  requiresApproval     INTEGER DEFAULT 0,    <span class="comment">-- boolean</span>
+  approvedDate         TEXT,
+  approver             TEXT,
+  approverNote         TEXT,
+  rejectedDate         TEXT,
+  rejectionReason      TEXT,
+  fulfilledDate        TEXT,
+  closedDate           TEXT,
+  assignedTo           TEXT,                 <span class="comment">-- Agent C routing</span>
+  privateResolutionNote TEXT,               <span class="comment">-- internal only, never shown to employee</span>
+  aiClosureSummary     TEXT,                 <span class="comment">-- JSON (Agent F auto-summary)</span>
+  fulfillmentValidated INTEGER DEFAULT 0    <span class="comment">-- Agent E validation flag</span>
+);
+
+<span class="keyword">CREATE TABLE</span> request_history (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  requestId  TEXT,     <span class="comment">-- FK → requests.id</span>
+  status     TEXT,
+  timestamp  TEXT,
+  by         TEXT,
+  note       TEXT
+);
+
+<span class="keyword">CREATE TABLE</span> comments (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  requestId  TEXT,
+  author     TEXT,
+  body       TEXT,
+  created    TEXT
+);
+
+<span class="keyword">CREATE TABLE</span> knowledge_base (
+  id           TEXT PRIMARY KEY,             <span class="comment">-- KB-001, KB-002, …</span>
+  keywords     TEXT,                         <span class="comment">-- comma-separated</span>
+  issue        TEXT,
+  category     TEXT,
+  steps        TEXT,                         <span class="comment">-- pipe-separated resolution steps</span>
+  resolvedCount INTEGER DEFAULT 0,
+  addedBy      TEXT,
+  addedDate    TEXT,
+  sourceTicket TEXT                          <span class="comment">-- linked REQ-xxxx</span>
+);</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>How Persistence Works</h3><span class="tag badge-green">Data Flow</span></div>
+    <div class="card-body">
+      <div class="flow">
+        <div class="flow-step">User Action<br><small>(e.g. submit ticket)</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">DB.addRequest()<br><small>SQL INSERT</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">_sqlDb.run()<br><small>SQLite engine</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">_persist()<br><small>export binary</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">localStorage<br><small>base64 .sqlite</small></div>
+      </div>
+      <div class="flow" style="margin-top:8px;">
+        <div class="flow-step">Page Reload</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">_load()<br><small>read base64</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">new SQL.Database(arr)<br><small>restore binary</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">_syncMirrors()<br><small>SELECT * into JS arrays</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">UI renders<br><small>from restored data</small></div>
+      </div>
+      <div class="alert alert-green" style="margin-top:12px;">
+        Admins can download the actual <code>.sqlite</code> binary file from their dashboard and open it in any SQLite tool (DB Browser, DBeaver, TablePlus, etc.) to inspect, query, or back up the data.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 4: FUNCTION MAP ═══ -->
+  <div class="section-title"><span class="num">4</span> Complete Function Map (67 functions)</div>
+
+  <table>
+    <thead>
+      <tr><th>Area</th><th>Function</th><th>Line</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="6" style="font-weight:700;color:#1d4ed8;vertical-align:top;">Database<br>Layer</td><td><code>initSQLite()</code></td><td>818</td><td>Async: loads sql.js WASM, restores or creates DB, creates schema</td></tr>
+      <tr><td><code>DB.run()</code></td><td>617</td><td>Execute INSERT / UPDATE / DELETE SQL with params</td></tr>
+      <tr><td><code>DB.query()</code></td><td>623</td><td>Execute SELECT → returns array of row objects</td></tr>
+      <tr><td><code>DB.queryOne()</code></td><td>633</td><td>SELECT → returns first row or null</td></tr>
+      <tr><td><code>DB._persist()</code></td><td>639</td><td>Exports SQLite binary → base64 → localStorage</td></tr>
+      <tr><td><code>DB._syncMirrors()</code></td><td>652</td><td>Refreshes in-memory JS arrays from SQLite after writes</td></tr>
+
+      <tr><td rowspan="4" style="font-weight:700;color:#059669;vertical-align:top;">Navigation<br>System</td><td><code>renderNav()</code></td><td>987</td><td>Builds sidebar menu HTML from NAV_CONFIG[currentRole]</td></tr>
+      <tr><td><code>navigate(page)</code></td><td>1003</td><td>Route to page, enforce role guards, call render function</td></tr>
+      <tr><td><code>switchUser(role)</code></td><td>1028</td><td>Change active role, redirect if on restricted page, re-render nav</td></tr>
+      <tr><td><code>updatePendingBadge()</code></td><td>1042</td><td>Update pending count badge in sidebar</td></tr>
+
+      <tr><td rowspan="3" style="font-weight:700;color:#7c3aed;vertical-align:top;">Dashboards</td><td><code>renderEmployeeDashboard()</code></td><td>1069</td><td>Shows only current user's tickets, personal KPIs, status breakdown</td></tr>
+      <tr><td><code>renderManagerDashboard()</code></td><td>1198</td><td>All employee tickets, SLA alerts, top requesters, by-type chart</td></tr>
+      <tr><td><code>renderAdminDashboard()</code></td><td>1347</td><td>System audit score, AI stats, dept breakdown, SQLite export button</td></tr>
+
+      <tr><td rowspan="6" style="font-weight:700;color:#d97706;vertical-align:top;">Request<br>Creation</td><td><code>renderNewRequest()</code></td><td>1507</td><td>Renders form with embedded AI Agent A suggestion panel</td></tr>
+      <tr><td><code>triggerAIClassify(text)</code></td><td>1674</td><td>Debounce wrapper (500ms) for AI classification on keypress</td></tr>
+      <tr><td><code>aiClassifyRequest(text)</code></td><td>1680</td><td>Score text against CLASSIFY_RULES, render suggestion panel</td></tr>
+      <tr><td><code>checkDuplicates(text, type)</code></td><td>1708</td><td>Word-overlap scan of open requests for duplicate detection</td></tr>
+      <tr><td><code>applyAISuggestions()</code></td><td>1734</td><td>Applies AI-suggested type + priority to the form</td></tr>
+      <tr><td><code>improveJustification()</code></td><td>1755</td><td>Rewrites justification text using role-appropriate templates</td></tr>
+
+      <tr><td rowspan="4" style="font-weight:700;color:#dc2626;vertical-align:top;">Approval<br>Workflow</td><td><code>openApproveModal(id)</code></td><td>2057</td><td>Renders Agent B (advice) + Agent C (routing) inside modal</td></tr>
+      <tr><td><code>getApprovalAdvice(req)</code></td><td>2129</td><td>Agent B: calculates approval rate, risk score, recommendation</td></tr>
+      <tr><td><code>getRoutingSuggestion(req)</code></td><td>2156</td><td>Agent C: maps request type to handler team + load stats</td></tr>
+      <tr><td><code>approveRequest(id)</code></td><td>2174</td><td>SQL UPDATE status=Approved, store routing, add history</td></tr>
+
+      <tr><td rowspan="3" style="font-weight:700;color:#0891b2;vertical-align:top;">Fulfillment<br>+ Audit</td><td><code>confirmFulfillRequest(id)</code></td><td>2370</td><td>Calls Agent E validator, saves resolution note, optionally adds KB entry</td></tr>
+      <tr><td><code>validateFulfillment(id, note)</code></td><td>2426</td><td>Agent E: checks note length, flags suspiciously fast closures</td></tr>
+      <tr><td><code>generateClosureSummary(id, note)</code></td><td>2443</td><td>Agent F: auto-builds JSON closure summary for audit trail</td></tr>
+
+      <tr><td rowspan="3" style="font-weight:700;color:#7c3aed;vertical-align:top;">AI Agent<br>Hub</td><td><code>renderAIAgentHub()</code></td><td>2958</td><td>All-agents overview page with live stats and responsibility matrix</td></tr>
+      <tr><td><code>renderAuditReport()</code></td><td>3207</td><td>Agent F: generates full audit report with score, RCA, recommendations</td></tr>
+      <tr><td><code>exportAuditCSV()</code></td><td>3320</td><td>Exports audit-enhanced CSV with breach flags and cycle times</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══ SECTION 5: ROLE ACCESS MATRIX ═══ -->
+  <div class="section-title"><span class="num">5</span> Role Access Matrix</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Page / Feature</th>
+        <th style="text-align:center;">Employee</th>
+        <th style="text-align:center;">IT Manager</th>
+        <th style="text-align:center;">Admin</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Dashboard</td><td class="access-yes">✓ Personal</td><td class="access-yes">✓ All tickets</td><td class="access-yes">✓ System + Audit</td><td>Completely different UI per role</td></tr>
+      <tr><td>New Request</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>With AI Agent A suggestions</td></tr>
+      <tr><td>My Requests</td><td class="access-yes">✓ Own only</td><td class="access-yes">✓ Own only</td><td class="access-yes">✓ Own only</td><td>Filtered by <code>requester = currentUser.name</code></td></tr>
+      <tr><td><strong>Request Register</strong></td><td class="access-no">✗ Blocked</td><td class="access-yes">✓ All tickets</td><td class="access-yes">✓ All tickets</td><td>Hidden from employee nav. Route guard enforced in <code>navigate()</code></td></tr>
+      <tr><td>Approval Queue</td><td class="access-no">✗ Blocked</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>Hidden from employee nav</td></tr>
+      <tr><td>AI Smart Assistant</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>All roles — self-service resolution</td></tr>
+      <tr><td>AI Agent Hub</td><td class="access-no">✗ Blocked</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>Manager/Admin only</td></tr>
+      <tr><td>Reports &amp; Export</td><td class="access-no">✗ Blocked</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>Manager/Admin only</td></tr>
+      <tr><td>Approve / Reject tickets</td><td class="access-no">✗</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>With Agent B + C advisor panels</td></tr>
+      <tr><td>Fulfill tickets</td><td class="access-no">✗</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>Agent E validation required</td></tr>
+      <tr><td>Export SQLite file</td><td class="access-no">✗</td><td class="access-no">✗</td><td class="access-yes">✓</td><td>Admin dashboard only</td></tr>
+      <tr><td>Knowledge Base management</td><td class="access-no">✗</td><td class="access-yes">✓</td><td class="access-yes">✓</td><td>Add entries when fulfilling tickets</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══ SECTION 6: AI AGENTS ═══ -->
+  <div class="section-title"><span class="num">6</span> AI Agents — How They Work</div>
+
+  <p style="font-size:13px;color:#6b7280;margin-bottom:14px;">
+    All 6 agents are pure JavaScript — no external AI API, no API keys, no network calls. They use keyword scoring, rule tables, and historical data patterns.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Agent</th><th>Trigger Point</th><th>Mechanism</th><th>Replaces Manual Step</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-blue">A · Request Intel</span></td>
+        <td>New Request form — while typing</td>
+        <td>11-rule keyword scoring table (<code>CLASSIFY_RULES</code>). Multi-word matches score higher. 500ms debounce.</td>
+        <td>Wrong type selection, incorrect priority, weak justification</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-purple">B · Approval Advisor</span></td>
+        <td>Approve modal opens</td>
+        <td>Queries SQLite for similar past requests, calculates approval rate + risk score. Emits APPROVE / REVIEW / CAUTION.</td>
+        <td>Approver reading every request cold with no context</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-green">C · Auto-Routing</span></td>
+        <td>Approve modal opens</td>
+        <td>Rule map: <code>requestType → handlerTeam</code>. Shows team load (open ticket count) and predicted resolution days.</td>
+        <td>Admin manually assigning handlers, wrong team routed</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-red">D · SLA Guardian</span></td>
+        <td>Approval Queue page + New Request SLA preview</td>
+        <td>Formula: <code>baseRisk × priorityMultiplier + queuePressure</code>. Highlights tickets within 1 day of deadline.</td>
+        <td>Humans tracking due dates, late escalations</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">E · Fulfillment Validator</span></td>
+        <td>Mark Fulfilled button</td>
+        <td>Checks: resolution note ≥5 words, flags if ticket fulfilled &lt;6 minutes after creation. Blocks or warns before saving.</td>
+        <td>Handlers marking done without evidence</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-gray">F · Audit Agent</span></td>
+        <td>AI Agent Hub → Generate Report</td>
+        <td>Calculates audit score (0–100), root cause analysis by breach type, AI-written recommendations, per-type CSV export.</td>
+        <td>Manual report preparation, manual audit checks</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ═══ SECTION 7: CAN I RUN IT ON ANY SYSTEM? ═══ -->
+  <div class="section-title"><span class="num">7</span> Can I Run It On Any System?</div>
+
+  <div class="alert alert-green">
+    <strong>Yes — almost anywhere.</strong> The file is self-contained. All you need is a modern web browser. No installation, no Node.js, no Python, no database server, no cloud account.
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+
+    <div class="card" style="border-top:3px solid #059669;">
+      <div class="card-header"><h3>✅ Works On</h3></div>
+      <div class="card-body">
+        <ul class="checklist">
+          <li><strong>Windows</strong> — Double-click the .html file. Opens in Edge / Chrome.</li>
+          <li><strong>macOS</strong> — Double-click. Opens in Safari / Chrome / Firefox.</li>
+          <li><strong>Linux</strong> — Open with <code>xdg-open WARMS_Application.html</code> or any browser.</li>
+          <li><strong>Chromebook</strong> — Open in Chrome browser directly.</li>
+          <li><strong>Any web server</strong> — Upload .html to Apache, Nginx, or any static host. Share via URL.</li>
+          <li><strong>GitHub Pages / Netlify / Vercel</strong> — Drag and drop for free hosting with a public URL.</li>
+          <li><strong>USB stick</strong> — Copy the file, open from the USB on any machine.</li>
+          <li><strong>Corporate intranet</strong> — Place on a file share; open via <code>file://</code> path or intranet URL.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #dc2626;">
+      <div class="card-header"><h3>⚠️ Limitations / Requirements</h3></div>
+      <div class="card-body">
+        <table style="font-size:12px;">
+          <tr><td style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>Internet required on first load</strong></td><td style="padding:6px 0;border-bottom:1px solid var(--border);">sql.js WASM loads from Cloudflare CDN. Once cached, works offline.</td></tr>
+          <tr><td style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>Modern browser</strong></td><td style="padding:6px 0;border-bottom:1px solid var(--border);">Chrome 80+, Firefox 75+, Safari 14+, Edge 80+. IE not supported.</td></tr>
+          <tr><td style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>localStorage ~5MB cap</strong></td><td style="padding:6px 0;border-bottom:1px solid var(--border);">SQLite binary grows with data. Sufficient for hundreds of tickets. Admin can export &amp; clear.</td></tr>
+          <tr><td style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>Data is browser-local</strong></td><td style="padding:6px 0;border-bottom:1px solid var(--border);">Each browser has its own copy. Use the server hosting method for team sharing.</td></tr>
+          <tr><td style="padding:6px 0;"><strong>No real authentication</strong></td><td style="padding:6px 0;">The role switcher is a demo simulation. Add proper auth for production use.</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 8: HOW TO RUN ═══ -->
+  <div class="section-title"><span class="num">8</span> How To Run — Step by Step</div>
+
+  <div class="card">
+    <div class="card-header"><h3>Option A — Local (Simplest)</h3><span class="tag badge-green">Recommended for demos</span></div>
+    <div class="card-body">
+      <div class="code-block"><span class="comment"># Step 1: Download the file</span>
+WARMS_Application.html
+
+<span class="comment"># Step 2: Double-click it (or open in browser)</span>
+<span class="keyword">Windows:</span>  Right-click → Open with → Chrome / Edge
+<span class="keyword">macOS:</span>    Double-click → opens in default browser
+<span class="keyword">Linux:</span>    xdg-open WARMS_Application.html
+
+<span class="comment"># Step 3: Wait ~2 seconds for SQLite WASM to load</span>
+<span class="comment"># Step 4: Dashboard appears — you're ready</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Option B — Local Web Server (avoids file:// quirks)</h3><span class="tag badge-blue">Best for dev / testing</span></div>
+    <div class="card-body">
+      <div class="code-block"><span class="comment"># Python (installed on macOS/Linux by default)</span>
+cd /folder/containing/the/html/file
+python3 -m http.server 8080
+<span class="comment"># → open http://localhost:8080/WARMS_Application.html</span>
+
+<span class="comment"># Node.js (if installed)</span>
+npx serve .
+<span class="comment"># → open http://localhost:3000/WARMS_Application.html</span>
+
+<span class="comment"># VS Code — install "Live Server" extension, right-click file → Open with Live Server</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Option C — Free Cloud Hosting (team access via URL)</h3><span class="tag badge-purple">Share with your team</span></div>
+    <div class="card-body">
+      <div class="code-block"><span class="comment">── GitHub Pages (free) ──</span>
+1. Create a GitHub repo
+2. Upload WARMS_Application.html (rename to index.html)
+3. Settings → Pages → Branch: main → Save
+4. URL: https://yourusername.github.io/warms/
+
+<span class="comment">── Netlify Drop (instant, no account needed) ──</span>
+1. Go to https://app.netlify.com/drop
+2. Drag &amp; drop the .html file
+3. Get a live URL instantly (e.g. https://random-name-abc123.netlify.app)
+
+<span class="comment">── Vercel (free) ──</span>
+npm i -g vercel
+vercel deploy --public WARMS_Application.html</div>
+      <div class="alert alert-amber" style="margin-top:8px;">
+        <strong>Note:</strong> Each user who opens the URL gets their own private SQLite database in their browser's localStorage. For true team-shared data you would need a backend server — see Section 9.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Option D — Corporate Intranet / Network Share</h3><span class="tag badge-amber">Enterprise deployment</span></div>
+    <div class="card-body">
+      <div class="code-block"><span class="comment">── Windows File Share ──</span>
+Copy WARMS_Application.html to: \\server\shared\tools\
+Users open: file://server/shared/tools/WARMS_Application.html
+
+<span class="comment">── IIS / Apache / Nginx (intranet web server) ──</span>
+Copy to web root: /var/www/html/warms/index.html
+Access at:        http://intranet.company.com/warms/
+
+<span class="comment">── SharePoint ──</span>
+Upload to a SharePoint document library
+Share the direct link to team members</div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 9: PRODUCTION UPGRADE PATH ═══ -->
+  <div class="section-title"><span class="num">9</span> Production Upgrade Path</div>
+  <p style="font-size:13px;color:#6b7280;margin-bottom:14px;">
+    The current build is a fully functional prototype. Here's how to evolve it into a production system:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Concern</th><th>Current (Prototype)</th><th>Production Upgrade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Database</strong></td><td>SQLite in browser localStorage</td><td>PostgreSQL / MySQL on a server. Export the <code>.sqlite</code> file and migrate using <code>sqlite3-to-postgres</code> tools.</td></tr>
+      <tr><td><strong>Backend</strong></td><td>None (all client-side)</td><td>FastAPI (Python) or Express (Node.js) REST API. The existing DB schema maps 1:1 to server tables.</td></tr>
+      <tr><td><strong>Authentication</strong></td><td>Role switcher (demo)</td><td>Replace role switcher with SSO (Google, Azure AD, Okta). JWT tokens on API calls.</td></tr>
+      <tr><td><strong>AI Agents</strong></td><td>Keyword scoring (JS)</td><td>Replace <code>processAIMessage()</code> with calls to Claude API or OpenAI. ~20 lines change.</td></tr>
+      <tr><td><strong>Multi-user data</strong></td><td>Per-browser localStorage</td><td>Server backend makes data shared. All users see same DB.</td></tr>
+      <tr><td><strong>Email notifications</strong></td><td>None</td><td>Backend sends emails on approval/rejection via SendGrid or AWS SES.</td></tr>
+      <tr><td><strong>File attachments</strong></td><td>None</td><td>Add S3 / Azure Blob upload for evidence screenshots in fulfillment.</td></tr>
+      <tr><td><strong>Audit logging</strong></td><td>request_history table</td><td>Ship history to a SIEM or data warehouse (BigQuery, Snowflake) for compliance.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══ SECTION 10: BROWSER SUPPORT ═══ -->
+  <div class="section-title"><span class="num">10</span> Browser Compatibility</div>
+
+  <table>
+    <thead>
+      <tr><th>Browser</th><th>Status</th><th>Min Version</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chrome / Chromium</td><td><span class="badge badge-green">Fully Supported</span></td><td>80+</td><td>Recommended. Best WebAssembly performance.</td></tr>
+      <tr><td>Microsoft Edge</td><td><span class="badge badge-green">Fully Supported</span></td><td>80+</td><td>Chromium-based Edge only. Legacy Edge not supported.</td></tr>
+      <tr><td>Firefox</td><td><span class="badge badge-green">Fully Supported</span></td><td>75+</td><td>Full WebAssembly + localStorage support.</td></tr>
+      <tr><td>Safari</td><td><span class="badge badge-green">Fully Supported</span></td><td>14+</td><td>macOS &amp; iOS. WebAssembly support added in Safari 14.</td></tr>
+      <tr><td>Internet Explorer</td><td><span class="badge badge-red">Not Supported</span></td><td>—</td><td>No WebAssembly, no ES6 template literals, no CSS variables.</td></tr>
+      <tr><td>Mobile Chrome (Android)</td><td><span class="badge badge-green">Fully Supported</span></td><td>80+</td><td>Full functionality. Responsive layout included.</td></tr>
+      <tr><td>Mobile Safari (iOS)</td><td><span class="badge badge-green">Fully Supported</span></td><td>iOS 14+</td><td>Full functionality.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══ SECTION 11: QUICK REFERENCE ═══ -->
+  <div class="section-title"><span class="num">11</span> Quick Reference</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="card">
+      <div class="card-header"><h3>Demo Credentials (Role Switcher)</h3></div>
+      <div class="card-body">
+        <table style="font-size:13px;">
+          <tr><th>Role</th><th>Name</th><th>Dept</th></tr>
+          <tr><td><span class="badge badge-blue">Employee</span></td><td>Jane Doe</td><td>Engineering</td></tr>
+          <tr><td><span class="badge badge-amber">IT Manager</span></td><td>Mark Chen</td><td>IT Operations</td></tr>
+          <tr><td><span class="badge badge-purple">Admin</span></td><td>Sarah Kim</td><td>HR / Admin</td></tr>
+        </table>
+        <div style="font-size:12px;color:#6b7280;margin-top:10px;">Use the dropdown in the top-right to switch between roles.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Seed Data (pre-loaded)</h3></div>
+      <div class="card-body">
+        <table style="font-size:13px;">
+          <tr><th>Ticket</th><th>Requester</th><th>Status</th></tr>
+          <tr><td>Jira Access</td><td>Jane Doe</td><td><span class="badge badge-amber">Under Review</span></td></tr>
+          <tr><td>Monitor 27" 4K</td><td>Jane Doe</td><td><span class="badge badge-green">Approved</span></td></tr>
+          <tr><td>Meeting Room</td><td>Jane Doe</td><td><span class="badge badge-blue">Fulfilled</span></td></tr>
+          <tr><td>Parking Access</td><td>Alex Torres</td><td><span class="badge badge-red">Submitted</span></td></tr>
+          <tr><td>ID Card</td><td>Priya Nair</td><td><span class="badge badge-green">Approved</span></td></tr>
+          <tr><td>AWS Console</td><td>Bob Lee</td><td><span class="badge badge-red">Submitted</span></td></tr>
+          <tr><td>Desk Relocation</td><td>Alex Torres</td><td><span class="badge badge-gray">Closed</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-blue" style="margin-top:20px;">
+    <strong>Reset data at any time:</strong> Click the <strong>"↺ Reset App Data"</strong> button at the very bottom of the sidebar. This wipes localStorage and reloads with seed data. Useful during demos or if data gets corrupted.
+  </div>
+
+</div>
+
+<div class="doc-footer">
+  WARMS — Workplace Access &amp; Resource Management System · Build 2.0.0 · Technical Documentation
+</div>
+
+</body>
+</html>
